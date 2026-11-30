@@ -12,6 +12,7 @@ class course_info:
         return self.collegeName
 
 p1 = course_info("CS",3,"SCOE")
-print("Course name is: ", p1.course_name())
-print("Duration is: ", p1.time())
-print("College name is: ", p1.clgname())
+p2 = course_info("AI",4,"SCOE")
+print("Course name is: ", p1.course_name(), p2.course_name())
+print("Duration is: ", p1.time(), p2.time())
+print("College name is: ", p1.clgname(), p2.clgname())

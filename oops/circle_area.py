@@ -1,11 +1,17 @@
+import math
 class circleArea:
-    def __init__(self, r, pi=3.14):
+    def __init__(self, r):
         self.r = r
-        self.pi = pi
 
     def area(self):
-        return self.pi*self.r*self.r
+        return math.pi*self.r*self.r
 
-circle1 = circleArea(14)
+    def perimeter(self):
+        return 2*math.pi*r
+
+r = int(input("Enter radius: "))
+circle1 = circleArea(r)
+
 
 print("Circle ka area yeh hai: ", circle1.area())
+print("Circle ka perimeter yeh hai: ", circle1.perimeter())

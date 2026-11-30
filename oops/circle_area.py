@@ -13,5 +13,5 @@ r = int(input("Enter radius: "))
 circle1 = circleArea(r)
 
 
-print("Circle ka area yeh hai: ", circle1.area())
-print("Circle ka perimeter yeh hai: ", circle1.perimeter())
+print("Circle ka area yeh hai: ", round(circle1.area(),2)) #Using round function to round off decimal value
+print("Circle ka perimeter yeh hai: ", round(circle1.perimeter(),2))

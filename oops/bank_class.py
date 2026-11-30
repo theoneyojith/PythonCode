@@ -5,7 +5,9 @@ class Bank:
 
     def deposit(self, amount):
         self.bal = bal+amount
-        print("Balance = ", self.bal)
+
+    def getBalance(self):
+        print("Balance =  ", self.bal)
 
 #input == ac no, amount
 ac_no = 1000
@@ -15,3 +17,4 @@ amount = 3000
 
 b1 = Bank(ac_no, bal)
 b1.deposit(amount)
+b1.getBalance()

@@ -1,4 +1,4 @@
-class car:
+class Car:
     def __init__(self, name, brand, color, year):
         self.name = name
         self.brand = brand
@@ -9,7 +9,7 @@ class car:
         if self.year < 2000:
             print(self.name, "should go in scrap.")
 
-c1 = car("Model T", "Ford", "Black", 1927)
-c2 = car("Civic", "Honda", "Red", 2010)
+c1 = Car("Model T", "Ford", "Black", 1927)
+c2 = Car("Civic", "Honda", "Red", 2010)
 c1.details()
 c2.details()

@@ -10,9 +10,10 @@ class calculator:
         return self.n1*self.n2
     def div(self):
         return self.n1/self.n2
-
-a1 = calculator(17, 4)
-a2 = calculator(20, 6)
+l = int(input("Enter first number: "))
+m = int(input("Enter second number: "))
+a1 = calculator(l, m)
+a2 = calculator(l, m)
 print(f"Addition of {a1.n1} and {a1.n2}: {a1.add()}")
 print(f"Subtraction of {a1.n1} and {a1.n2}: {a1.sub()}")
 print(f"Multiplication of {a1.n1} and {a1.n2}: {a1.mul()}")

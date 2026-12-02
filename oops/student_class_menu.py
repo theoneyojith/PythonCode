@@ -4,7 +4,7 @@ class student:
         self.rollno = rollno
         self.marks = marks
 
-    def display(self):
+    def displayyyy(self):
         print("Name:", self.name)
         print("Roll number:", self.rollno)
         print("Marks:", self.marks)
@@ -21,12 +21,12 @@ class studentManagementSystem:
 
     def display_student(self):
         for s in self.studentlist:
-            s.display()
+            s.displayyyy()
 
     def find_student(self, rollno):
         for s in self.studentlist:
             if s.rollno == rollno:
-                s.display()
+                s.displayyyy()
                 return
         print("Student not found")
 
@@ -47,7 +47,8 @@ def main():
         print("1.Add student")
         print("2.Find student")
         print("3.Delete student")
-        print("4.Exit")
+        print("4.Display all students")
+        print("5.Exit")
 
         choice = int(input("Enter your choice="))
 
@@ -67,6 +68,9 @@ def main():
             system.delete_student(rollno)
 
         elif choice == 4:
+            system.display_student()
+
+        elif choice == 5:
             print("EXITING PROGRAM...")
             break
 

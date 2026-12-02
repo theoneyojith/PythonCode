@@ -20,13 +20,19 @@ class StudentManagementSystem:
     def display_students(self):
         for student in self.studentsList:
             student.display_info()
+    def find_student(self, roll_no):
+        for student in self.studentsList:
+            if student.roll_no == roll_no:
+                return student
+        return None
 
 def main():
     system = StudentManagementSystem()
 
-    system.add_student("Yo", 20, 1)
-    system.add_student("Sa", 20, 2)
-    system.display_students()
+    system.add_student("Yo", 2, 21)
+    system.add_student("AK", 4, 23)
+    system.find_student(23).display_info()
+    #system.display_students()
 
 
 if __name__ == "__main__":

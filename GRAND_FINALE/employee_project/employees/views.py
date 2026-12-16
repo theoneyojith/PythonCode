@@ -7,13 +7,24 @@ from django.views.generic import (
 )
 from .models import Employee
 
+
+class EmployeeListView(ListView):
+    model = Employee
+    template_name = "employees/employee_list.html"
+    context_object_name = "employees"
+
+
 class EmployeeCreateView(CreateView):
     model = Employee
     fields = [
-        'name',
-        'email',
-        'department',
-        'salary'
+        "first_name",
+        "last_name",
+        "email",
+        "department",
+        "job_title",
+        "salary",
+        "date_joined",
+        "is_active",
     ]
 
     template_name = 'employees/employee_form.html'
@@ -22,10 +33,14 @@ class EmployeeCreateView(CreateView):
 class EmployeeUpdateView(UpdateView):
     model = Employee
     fields = [
-        'name',
-        'email',
-        'department',
-        'salary'
+        "first_name",
+        "last_name",
+        "email",
+        "department",
+        "job_title",
+        "salary",
+        "date_joined",
+        "is_active",
     ]
     template_name = 'employees/employee_form.html'
     success_url = reverse_lazy('employee_list')

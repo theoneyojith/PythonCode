@@ -1,10 +1,10 @@
 from django.urls import path
 from .views import *
 
-urlpattern = [
+urlpatterns = [
     path(
         '',
-        EmployeeCreateView.as_view(),
+        EmployeeListView.as_view(),
         name='employee_list'
     ),
     path(

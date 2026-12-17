@@ -1,0 +1,29 @@
+{% extends "gym/base.html" %}
+
+{% block title %}Sessions{% endblock %}
+
+{% block content %}
+  <h1 class="mb-3">Sessions</h1>
+
+  {% for session in object_list %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">{{ session.get_session_type_display }}</h5>
+        <p class="text-muted">
+          {{ session.trainer.name }} | {{ session.start_time|date:"d M Y, H:i" }}
+          | {{ session.bookings.all|length }}/{{ session.capacity }} booked
+        </p>
+
+        <ul class="mb-0">
+          {% for booking in session.bookings.all %}
+            <li>{{ booking.member.name }}</li>
+          {% empty %}
+            <li>No bookings yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% empty %}
+    <p>No sessions yet.</p>
+  {% endfor %}
+{% endblock %}

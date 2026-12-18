@@ -17,7 +17,7 @@
 
         <ul class="mb-0">
           {% for booking in session.bookings.all %}
-            <li>{{ booking.member.name }}</li>
+            <li><a href="{% url 'member_detail' booking.member.pk %}">{{ booking.member.name }}</a></li>
           {% empty %}
             <li>No bookings yet.</li>
           {% endfor %}

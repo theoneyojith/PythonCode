@@ -1,0 +1,20 @@
+{% extends "gym/base.html" %}
+
+{% block title %}{{ member.name }}{% endblock %}
+
+{% block content %}
+  <h1>{{ member.name }}</h1>
+  <p>{{ member.plan.name }} plan, ₹{{ member.plan.price }}</p>
+
+  <h4>Booked sessions</h4>
+  <ul>
+    {% for booking in member.bookings.all %}
+      <li>
+        {{ booking.session.get_session_type_display }} with {{ booking.session.trainer.name }},
+        {{ booking.session.start_time|date:"d M Y, H:i" }}
+      </li>
+    {% empty %}
+      <li>No bookings yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

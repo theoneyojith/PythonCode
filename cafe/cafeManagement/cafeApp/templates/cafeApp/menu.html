@@ -1,0 +1,186 @@
+{% extends "cafeApp/base.html" %}
+
+{% block title %}Menu{% endblock %}
+
+{% block content %}
+  {% csrf_token %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h2 class="mb-3">Menu</h2>
+      <div id="pills" class="d-flex flex-wrap gap-2 mb-4"></div>
+      <div id="menu" class="row g-3"></div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card cart-card">
+        <div class="card-body">
+          <h4 class="mb-3">Your order</h4>
+          <ul id="cart" class="list-group list-group-flush mb-3"></ul>
+          <p class="fs-5 fw-semibold">Total: ₹<span id="total">0.00</span></p>
+
+          <input id="customer" class="form-control mb-2" placeholder="Your name">
+          <input id="table" type="number" min="1" class="form-control mb-3" placeholder="Table number">
+          <button id="place" class="btn btn-brown w-100" disabled>Place order</button>
+          <div id="message" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const cart = {};   // { itemId: {name, price, quantity} }
+  let activeCategory = "";
+
+  const ICONS = { coffee: "☕", snacks: "🥪", desserts: "🍰" };
+
+  const pillsEl = document.getElementById("pills");
+  const menuEl = document.getElementById("menu");
+  const cartEl = document.getElementById("cart");
+  const totalEl = document.getElementById("total");
+  const messageEl = document.getElementById("message");
+  const placeBtn = document.getElementById("place");
+
+  function esc(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function flatten(e) {
+    if (typeof e === "string") return [e];
+    if (Array.isArray(e)) return e.flatMap(flatten);
+    if (e && typeof e === "object") return Object.values(e).flatMap(flatten);
+    return [];
+  }
+
+  function showMessage(html, type) {
+    messageEl.innerHTML = `<div class="alert alert-${type} mb-0">${html}</div>`;
+  }
+
+  async function loadCategories() {
+    const categories = await (await fetch("/api/categories/")).json();
+    const all = [{ id: "", name: "All" }, ...categories];
+
+    pillsEl.innerHTML = all.map(c => `
+      <button class="btn btn-sm btn-outline-brown pill ${String(c.id) === activeCategory ? "active" : ""}"
+              data-id="${c.id}">${esc(c.name)}</button>
+    `).join("");
+  }
+
+  async function loadMenu() {
+    let url = "/api/menu/?available=true";
+    if (activeCategory) url += `&category=${activeCategory}`;
+    const items = await (await fetch(url)).json();
+
+    if (items.length === 0) {
+      menuEl.innerHTML = '<p class="text-muted">Nothing here yet.</p>';
+      return;
+    }
+
+    menuEl.innerHTML = items.map(item => `
+      <div class="col-sm-6 col-xl-4">
+        <div class="card menu-card h-100">
+          <div class="card-body text-center">
+            <div class="icon">${ICONS[item.category_name.toLowerCase()] || "🍽️"}</div>
+            <h6 class="mt-2 mb-1">${esc(item.name)}</h6>
+            <p class="text-muted small mb-2">${esc(item.category_name)}</p>
+            <p class="fw-semibold mb-3">₹${item.price}</p>
+            <button class="btn btn-sm btn-outline-brown add-btn"
+                    data-id="${item.id}" data-name="${esc(item.name)}" data-price="${item.price}">
+              Add
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderCart() {
+    let total = 0;
+    const lines = Object.entries(cart);
+
+    cartEl.innerHTML = lines.map(([id, line]) => {
+      total += line.price * line.quantity;
+      return `
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <span>${esc(line.name)}</span>
+          <span class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary qty-btn" data-id="${id}" data-action="minus">−</button>
+            <span>${line.quantity}</span>
+            <button class="btn btn-sm btn-outline-secondary qty-btn" data-id="${id}" data-action="plus">+</button>
+          </span>
+        </li>`;
+    }).join("");
+
+    if (lines.length === 0) {
+      cartEl.innerHTML = '<li class="list-group-item px-0 text-muted">Your cart is empty.</li>';
+    }
+    totalEl.textContent = total.toFixed(2);
+    placeBtn.disabled = lines.length === 0;
+  }
+
+  pillsEl.addEventListener("click", event => {
+    const pill = event.target.closest(".pill");
+    if (!pill) return;
+    activeCategory = pill.dataset.id;
+    loadCategories();
+    loadMenu();
+  });
+
+  menuEl.addEventListener("click", event => {
+    const button = event.target.closest(".add-btn");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    if (!cart[id]) {
+      cart[id] = { name: button.dataset.name, price: Number(button.dataset.price), quantity: 0 };
+    }
+    cart[id].quantity += 1;
+    renderCart();
+  });
+
+  cartEl.addEventListener("click", event => {
+    const button = event.target.closest(".qty-btn");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    cart[id].quantity += button.dataset.action === "plus" ? 1 : -1;
+    if (cart[id].quantity <= 0) delete cart[id];
+    renderCart();
+  });
+
+  placeBtn.addEventListener("click", async () => {
+    const payload = {
+      customer_name: document.getElementById("customer").value.trim(),
+      table_number: document.getElementById("table").value,
+      items: Object.entries(cart).map(([id, line]) => ({
+        menu_item: Number(id),
+        quantity: line.quantity,
+      })),
+    };
+
+    const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
+    const response = await fetch("/api/orders/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+
+    if (response.ok) {
+      showMessage(`Order #${data.id} placed. Total ₹${data.total}`, "success");
+      for (const id in cart) delete cart[id];
+      renderCart();
+    } else {
+      showMessage(flatten(data).map(esc).join("<br>"), "danger");
+    }
+  });
+
+  loadCategories();
+  loadMenu();
+  renderCart();
+</script>
+{% endblock %}
